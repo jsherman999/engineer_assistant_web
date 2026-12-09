@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Engineer Assistant</title>
+<link rel="stylesheet" href="/static/vendor/xterm.css">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header id="topbar">
+  <div class="brand">Engineer Assistant</div>
+  <div class="segmented" id="mode-switch" role="tablist">
+    <button data-mode="ask" role="tab">Ask</button>
+    <button data-mode="course" role="tab">Course</button>
+  </div>
+  <div class="spacer"></div>
+  <nav id="toolbar">
+    <button data-action="courses" title="Your courses">Courses</button>
+    <button data-action="review" title="Lessons worth revisiting">Review<span class="badge" id="review-badge" hidden></span></button>
+    <button data-action="progress" title="What you've done so far">Progress</button>
+    <button data-action="triage" title="Triage a real system log">Log Triage</button>
+    <button data-action="instructor" title="Instructor dashboard (PIN)">Instructor</button>
+    <button data-action="settings" title="Settings">Settings</button>
+  </nav>
+</header>
+<div id="banner" hidden></div>
+<main id="view"></main>
+<div id="modal-root"></div>
+<div id="toasts"></div>
+<script src="/static/vendor/xterm.js"></script>
+<script src="/static/vendor/addon-fit.js"></script>
+<script type="module" src="/static/js/main.js"></script>
+</body>
+</html>

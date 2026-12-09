@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Engineer Assistant — Sign in</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="login">
+<form id="login" class="card">
+  <h1>Engineer Assistant</h1>
+  <p class="muted">This site includes a real shell on the computer it runs on, so it asks for an access code.</p>
+  <label for="code">Access code</label>
+  <input id="code" type="password" autocomplete="current-password" autofocus required>
+  <button class="primary" type="submit">Sign in</button>
+  <p id="error" class="error" role="alert"></p>
+</form>
+<script>
+document.getElementById("login").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const error = document.getElementById("error");
+  error.textContent = "";
+  const r = await fetch("/api/login", {method: "POST", headers: {"Content-Type": "application/json"},
+                                       body: JSON.stringify({code: document.getElementById("code").value})});
+  if (r.ok) location.href = "/";
+  else error.textContent = await r.text();
+});
+</script>
+</body>
+</html>
