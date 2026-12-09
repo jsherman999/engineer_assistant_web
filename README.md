@@ -14,6 +14,8 @@ Two modes, as in the original:
   cached on disk) with hands-on exercises in a **real sandboxed shell** and auto-graded
   challenges. Courses persist, can be retaken or deleted, and keep per-lesson results.
 
+It works on a phone as well as a desktop browser; see [Phone layout](#phone-layout).
+
 Every chat message and shell keystroke is recorded to an append-only event log that a parent or
 instructor can review behind a PIN.
 
@@ -50,6 +52,24 @@ systemctl --user restart engineer-assistant    # after pulling new code
 Settings via environment variables: `EA_PORT` (default 8080), `EA_HOST` (default `0.0.0.0`; use
 `127.0.0.1` to serve this machine only), `EA_MODEL` (default `claude-opus-5-5`), `EA_DATA_DIR`,
 `EA_STUDENTS_DIR`.
+
+## Phone layout
+
+On a wide screen the chat or lesson sits beside the terminal. Below 860 pixels wide the page
+switches to a phone layout:
+
+- **One pane at a time.** A tab bar at the bottom switches between **Lesson / Terminal / Ask
+  Claude** in a course and **Chat / Shell** in Ask mode.
+- **Menu button.** Courses, Review, Progress, Log Triage, Instructor and Settings move into the
+  ☰ menu in the top bar.
+- **Extra terminal keys.** Touch screens get a row of keys that phone keyboards lack: Tab, the
+  arrows, Ctrl-C, Ctrl-D and Esc.
+- **On-screen keyboard.** The page resizes to the visible area, so the shell prompt and the
+  message box stay above the keyboard.
+- **Dialogs.** The large ones (course library, log triage, instructor dashboard) open full screen.
+
+The layout was checked in a desktop browser at phone width. It has had only light use on a real
+phone, so the keyboard handling in particular may need adjusting.
 
 ## Security: read this before exposing it
 
@@ -119,6 +139,7 @@ The port was built in these phases. Each maps to part of the original app's phas
 | W13 | Review, progress, log triage and settings dialogs | `static/js/panels.js` | ✅ |
 | W14 | Instructor dashboard: sessions, timeline, terminal replay, HTML export, gradebook charts | `static/js/instructor.js` | ✅ |
 | W15 | Unit tests, run script, systemd service | `tests/`, `run.sh`, `scripts/` | ✅ |
+| W16 | Phone layout: bottom tab bar, menu button, touch key row, keyboard-aware sizing | `static/style.css`, `static/js/{ui,term,main}.js` | ✅ |
 
 Testing status: the unit tests cover the ported logic. The full flow (sign-in, chat with tool
 calls, course generation, sandbox, grading, instructor views) was exercised in a headless browser
