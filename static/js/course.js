@@ -1,6 +1,6 @@
 // Course mode: generate a course from a subject, then play it lesson by lesson beside a
 // sandboxed shell with auto-graded challenges.
-import {h, api, attempt, toast, mdEl, spinner, confirmDialog, chatBox, modal} from "./ui.js";
+import {h, api, attempt, toast, mdEl, spinner, confirmDialog, chatBox, modal, viewTabs} from "./ui.js";
 import {app, refresh, openCourse} from "./state.js";
 import {TermPane} from "./term.js";
 import {showResults} from "./panels.js";
@@ -329,13 +329,13 @@ export async function playerView(courseId, startLesson) {
   const renderLesson = () => {
     const lesson = course.lessons[idx];
     const visual = lesson.visual && lessonVisual(lesson.visual, home);
-    content.replaceChildren(
+    content.replaceChildren(...[
       h("div.lesson-head", h("p.kicker", `Lesson ${idx + 1} of ${n}`), h("h2", lesson.title)),
       panel("concept", "Concept", mdEl(rewriteHome(lesson.concept_md, home)), visual),
       panel("demos", "Demos — read these before you try", lesson.demos.map((d) => h("div.demo",
         commandAnatomy(d), h("p", d.explanation), predictedOutput(rewriteHome(d.expected_output, home))))),
       panel("practice", "Practice", mdEl(rewriteHome(lesson.practice_prompt, home)),
-        h("p.muted.small", "Try it in the sandboxed shell on the right.")),
+        h("p.muted.small", "Try it in the sandboxed shell — beside this lesson, or under the Terminal tab on a phone.")),
       panel("challenge", "Challenge", challengeBlock(lesson.challenge, {final: false})),
       lesson.recap_md && panel("recap", "Recap — you can now", mdEl(lesson.recap_md)),
       idx === n - 1 && course.final_challenge && panel("final", "Final Challenge — put the whole course together",
@@ -343,7 +343,8 @@ export async function playerView(courseId, startLesson) {
       h("div.lesson-nav",
         h("button", {disabled: idx === 0, onclick: () => goTo(idx - 1)}, "← Previous"),
         idx < n - 1 ? h("button.primary", {onclick: () => goTo(idx + 1, {finished: true})}, "Next lesson →")
-                    : h("button.primary", {onclick: exit}, "Finish and exit")));
+                    : h("button.primary", {onclick: exit}, "Finish and exit")),
+    ].filter(Boolean));   // optional sections are false when the lesson has none
     content.scrollTop = 0;
     renderRail();
     chatDrawer?.close();
@@ -394,20 +395,24 @@ export async function playerView(courseId, startLesson) {
     h("div.player-bar",
       h("div.player-title", h("strong", course.title), h("span.env", ENV_LABEL[course.environment] || course.environment)),
       rail, h("span.spacer"),
-      h("button", {onclick: openChat, title: "Ask Claude a question about this lesson"}, "Ask Claude"),
-      h("button", {title: "Discard the cached course and generate a fresh one for this subject", onclick: async () => {
-        if (!await confirmDialog("Regenerate course", "Discard this version of the course and have Claude write a fresh one for the same subject? Your results are kept.", "Regenerate", {danger: false})) return;
-        app.courseId = null;
-        app.render();
-        generateCourse(course.subject, true);
-      }}, "Regenerate"),
-      h("button", {onclick: exit}, "Exit Course")),
+      h("div.player-actions",
+        h("button.ask-btn", {onclick: openChat, title: "Ask Claude a question about this lesson"}, "Ask Claude"),
+        h("button", {title: "Discard the cached course and generate a fresh one for this subject", "aria-label": "Regenerate course", onclick: async () => {
+          if (!await confirmDialog("Regenerate course", "Discard this version of the course and have Claude write a fresh one for the same subject? Your results are kept.", "Regenerate", {danger: false})) return;
+          app.courseId = null;
+          app.render();
+          generateCourse(course.subject, true);
+        }}, h("span.narrow-only", {"aria-hidden": "true"}, "↻"), h("span.wide-only", "Regenerate")),
+        h("button", {onclick: exit}, "Exit", h("span.wide-only", " Course")))),
     h("div.player-body",
       content,
       h("div.player-side",
         pane ? pane.el : h("div.term-missing", h("strong", "Terminal unavailable."), h("p", opened.terminal_error || "The sandbox could not be started.")),
         errorStrip,
         h("details.tree", {open: true}, h("summary", "Files in your sandbox ", treeCount), tree))));
+
+  el.append(viewTabs(el, [{id: "lesson", label: "Lesson"}, {id: "terminal", label: "Terminal"},
+                          {id: "ask", label: "Ask Claude", action: openChat}]).el);
 
   if (startLesson != null && startLesson !== idx && startLesson >= 0 && startLesson < n) {
     await api.post(`/api/courses/${courseId}/lesson`, {idx: startLesson}).then(() => { idx = startLesson; }).catch(() => {});

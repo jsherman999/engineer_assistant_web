@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Engineer Assistant</title>
 <link rel="stylesheet" href="/static/vendor/xterm.css">
 <link rel="stylesheet" href="/static/style.css">
@@ -15,6 +15,7 @@
     <button data-mode="course" role="tab">Course</button>
   </div>
   <div class="spacer"></div>
+  <button id="menu-toggle" aria-label="Menu" aria-expanded="false" aria-controls="toolbar"><span aria-hidden="true">☰</span><span class="menu-label"> Menu</span><span class="badge" id="menu-badge" hidden></span></button>
   <nav id="toolbar">
     <button data-action="courses" title="Your courses">Courses</button>
     <button data-action="review" title="Lessons worth revisiting">Review<span class="badge" id="review-badge" hidden></span></button>

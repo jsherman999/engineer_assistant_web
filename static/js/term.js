@@ -4,6 +4,10 @@ import {h, modal, api, attempt} from "./ui.js";
 
 const THEME = {background: "#14171c", foreground: "#d6dee8", cursor: "#5ceb73", selectionBackground: "#3b4a63"};
 const encoder = new TextEncoder();
+// Keys a phone keyboard doesn't have. Shown only on touch devices.
+const KEYS = [["Tab", "\t", "Tab (complete)"], ["↑", "\x1b[A", "Previous command"], ["↓", "\x1b[B", "Next command"],
+              ["←", "\x1b[D", "Left"], ["→", "\x1b[C", "Right"], ["Ctrl-C", "\x03", "Ctrl-C (stop)"],
+              ["Ctrl-D", "\x04", "Ctrl-D (end of input)"], ["Esc", "\x1b", "Escape"]];
 
 export class TermPane {
   /** which: "ask" | "course". handlers: onCommand({exit, command}), onStatus(info), onSeeded() */
@@ -20,7 +24,12 @@ export class TermPane {
         h("button.icon", {title: "Smaller text", "aria-label": "Smaller text", onclick: () => this.zoom(-1)}, "A−"),
         h("button.icon", {title: "Larger text", "aria-label": "Larger text", onclick: () => this.zoom(1)}, "A+"),
         h("button", {onclick: () => (onRestart ? onRestart() : this.restart(false))}, restartLabel)),
-      this.host);
+      this.host,
+      h("div.term-keys", {"aria-label": "Extra keys"}, KEYS.map(([label, seq, name]) => h("button", {
+        "aria-label": name, title: name,
+        onpointerdown: (e) => e.preventDefault(),   // keep the on-screen keyboard open
+        onclick: () => { this.send(encoder.encode(seq)); this.term.focus(); },
+      }, label))));
     this.term = new window.Terminal({
       fontFamily: 'ui-monospace, "DejaVu Sans Mono", Menlo, Consolas, monospace', fontSize: this.fontSize,
       cursorBlink: true, scrollback: 5000, theme: green ? {...THEME, foreground: "#5ceb73"} : THEME,

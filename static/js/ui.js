@@ -205,3 +205,21 @@ export function chatBox({placeholder, onSend, empty}) {
           clear() { list.replaceChildren(); showEmpty(); },
           load(messages) { list.replaceChildren(); messages.forEach((m) => add(m.role, m.text)); showEmpty(); }};
 }
+
+/** A tab bar for narrow screens, where two panes don't fit side by side. `root` gets
+ *  data-tab=<id>; the stylesheet shows only the matching pane. A tab with `action` runs it
+ *  instead of switching. On wide screens the bar is hidden and every pane shows. */
+export function viewTabs(root, tabs, initial) {
+  const nav = h("nav.view-tabs", {"aria-label": "Sections"});
+  const select = (id) => {
+    root.dataset.tab = id;
+    for (const b of nav.children) b.classList.toggle("on", b.dataset.id === id);
+  };
+  for (const t of tabs) {
+    const b = h("button", {onclick: () => (t.action ? t.action() : select(t.id))}, t.label);
+    b.dataset.id = t.id;
+    nav.append(b);
+  }
+  select(initial || tabs[0].id);
+  return {el: nav, select};
+}

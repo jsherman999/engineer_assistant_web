@@ -18,6 +18,9 @@ app.chrome = () => {
   const badge = document.getElementById("review-badge");
   badge.hidden = !app.state?.review_due;
   badge.textContent = app.state?.review_due || "";
+  const menuBadge = document.getElementById("menu-badge");
+  menuBadge.hidden = badge.hidden;
+  menuBadge.textContent = badge.textContent;
   const banner = document.getElementById("banner");
   banner.hidden = !app.state || app.state.api_key_set;
   if (!banner.hidden) {
@@ -58,10 +61,31 @@ document.getElementById("mode-switch").addEventListener("click", (e) => {
 
 const ACTIONS = {courses: showCourses, review: showReview, progress: showProgress,
                  triage: showTriage, instructor: showInstructor, settings: showSettings};
-document.getElementById("toolbar").addEventListener("click", (e) => {
+const toolbar = document.getElementById("toolbar");
+const menuToggle = document.getElementById("menu-toggle");
+const setMenu = (open) => { toolbar.classList.toggle("open", open); menuToggle.setAttribute("aria-expanded", open); };
+toolbar.addEventListener("click", (e) => {
   const action = e.target.closest("button")?.dataset.action;
-  if (action) ACTIONS[action]();
+  if (action) { setMenu(false); ACTIONS[action](); }
 });
+// On a phone the toolbar is a drop-down menu behind this button.
+menuToggle.addEventListener("click", () => setMenu(!toolbar.classList.contains("open")));
+document.addEventListener("pointerdown", (e) => {
+  if (!e.target.closest("#toolbar, #menu-toggle")) setMenu(false);
+});
+
+// A phone's on-screen keyboard covers the bottom of the page without resizing it. Sizing the
+// app to the visible area keeps the terminal prompt and the message box above the keyboard.
+if (window.visualViewport) {
+  const vv = window.visualViewport;
+  const fitToVisible = () => {
+    if (Math.abs(vv.scale - 1) > 0.01) return document.documentElement.style.removeProperty("--app-h");
+    document.documentElement.style.setProperty("--app-h", `${vv.height}px`);
+    window.scrollTo(0, 0);
+  };
+  vv.addEventListener("resize", fitToVisible);
+  fitToVisible();
+}
 
 (async () => {
   try {

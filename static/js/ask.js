@@ -1,5 +1,5 @@
 // Ask mode: open-ended Q&A with Claude beside a real, unrestricted shell.
-import {h, api, attempt, chatBox} from "./ui.js";
+import {h, api, attempt, chatBox, viewTabs} from "./ui.js";
 import {app} from "./state.js";
 import {TermPane} from "./term.js";
 
@@ -8,7 +8,7 @@ export function askView() {
     placeholder: "Ask about Linux, the shell, coding, or this computer…",
     empty: [h("strong", "Ask anything."),
             h("p", "Claude can run read-only commands on this computer to answer with real values — try “what's this computer's IP address?” Every command it runs is shown here."),
-            h("p", "The shell on the right is yours: a full terminal on this machine for trying things out.")],
+            h("p", "The shell is yours: a full terminal on this machine for trying things out. On a phone it is under the Shell tab.")],
     async onSend(text) {
       chat.add("user", text);
       const reply = chat.add("assistant", "");
@@ -23,8 +23,10 @@ export function askView() {
     if (await attempt(() => api.post("/api/ask/clear"))) { app.state.ask_messages = []; chat.clear(); }
   }}, "New chat");
 
-  const el = h("div.split",
-    h("section.pane.chat-pane", {"aria-label": "Chat"}, h("div.pane-bar", h("strong", "Ask Claude"), h("span.spacer"), newChat), chat.el),
-    pane.el);
+  const el = h("div.screen",
+    h("div.split",
+      h("section.pane.chat-pane", {"aria-label": "Chat"}, h("div.pane-bar", h("strong", "Ask Claude"), h("span.spacer"), newChat), chat.el),
+      pane.el));
+  el.append(viewTabs(el, [{id: "chat", label: "Chat"}, {id: "shell", label: "Shell"}]).el);
   return {el, mount: () => pane.mount(), dispose: () => pane.dispose()};
 }
